@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cyber">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>typeflush — speedrun typing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Ambient Background Blobs -->
+  <div class="glow-blob blob-1"></div>
+  <div class="glow-blob blob-2"></div>
+  <canvas id="particle-canvas"></canvas>
+
+  <div class="app" id="app">
+    <!-- Top Header -->
+    <header class="header">
+      <div class="header-left">
+        <div class="brand">
+          <div class="brand-logo">⚡</div>
+          <h1 class="brand-name">type<span>flush</span></h1>
+        </div>
+        <span class="badge-pill">CRACKED MODE</span>
+      </div>
+
+      <div class="header-right">
+        <div class="theme-bar" id="theme-selector">
+          <button class="theme-btn active" data-theme="cyber">CYBER</button>
+          <button class="theme-btn" data-theme="y2k">Y2K</button>
+          <button class="theme-btn" data-theme="lavender">LAVENDER</button>
+          <button class="theme-btn" data-theme="sunset">SUNSET</button>
+          <button class="theme-btn" data-theme="dark">DARK</button>
+        </div>
+
+        <button class="sound-btn" id="sound-toggle" title="Toggle mechanical SFX">
+          <span id="sound-icon">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Sub Controls -->
+    <nav class="sub-controls">
+      <div class="pill-group" id="mode-buttons">
+        <button class="pill active" data-mode="words">✨ words</button>
+        <button class="pill" data-mode="quotes">💬 quotes</button>
+        <button class="pill" data-mode="code">&lt;/&gt; code</button>
+        <button class="pill" data-mode="speedrun">🚀 speedrun</button>
+      </div>
+
+      <div class="pill-group" id="time-buttons">
+        <button class="pill" data-time="15">15s</button>
+        <button class="pill active" data-time="30">30s</button>
+        <button class="pill" data-time="60">60s</button>
+      </div>
+    </nav>
+
+    <!-- Main Section -->
+    <main class="main">
+      <!-- Typing View -->
+      <section id="typing-view">
+        <!-- Floating HUD -->
+        <div class="hud">
+          <div class="hud-item">
+            <div class="hud-val" id="time-left">0:30</div>
+            <div class="hud-label">TIME</div>
+          </div>
+          <div class="hud-divider"></div>
+          <div class="hud-item">
+            <div class="hud-val neon-accent"><span id="live-wpm">0</span><span class="mini-icon">🔥</span></div>
+            <div class="hud-label">WPM</div>
+          </div>
+          <div class="hud-divider"></div>
+          <div class="hud-item">
+            <div class="hud-val" id="live-acc">100%</div>
+            <div class="hud-label">ACC</div>
+          </div>
+          <div class="hud-divider"></div>
+          <div class="hud-item" id="combo-card">
+            <div class="hud-val combo-val"><span class="combo-x">x</span><span id="combo-count">0</span></div>
+            <div class="hud-label">COMBO</div>
+          </div>
+        </div>
+
+        <!-- Typing Glass Box -->
+        <div class="typing-box" id="text-container">
+          <input
+            type="text"
+            id="hidden-input"
+            class="hidden-input"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            aria-label="Typing input"
+            autofocus
+          />
+          <p class="text-display" id="text-display"></p>
+        </div>
+
+        <!-- Hype Meter -->
+        <div class="hype-bar">
+          <span class="hype-text" id="hype-text">READY TO COOK? START TYPING</span>
+          <div class="wave hidden" id="audio-wave">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+
+        <div class="quick-actions">
+          <button class="ghost-btn" id="restart-btn">
+            ↻ run it back <kbd>esc</kbd>
+          </button>
+        </div>
+      </section>
+
+      <!-- Results View -->
+      <section id="results-view" class="results-card hidden">
+        <div class="results-top">
+          <h2 class="results-title">⚡ RUN SUMMARY</h2>
+          <span class="rank-badge" id="res-rank">RANK: CASUAL</span>
+        </div>
+
+        <div class="results-grid">
+          <div class="stat-tile hero">
+            <span class="stat-label">WPM</span>
+            <span class="stat-big neon-accent" id="res-wpm">0</span>
+            <span class="stat-sub">words / min</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">ACCURACY</span>
+            <span class="stat-big" id="res-acc">100%</span>
+            <span class="stat-sub">clean hits</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">RAW WPM</span>
+            <span class="stat-med" id="res-raw">0</span>
+            <span class="stat-sub">total speed</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">MAX COMBO</span>
+            <span class="stat-med combo-val" id="res-combo">x0</span>
+            <span class="stat-sub">best streak</span>
+          </div>
+        </div>
+
+        <div class="results-meta">
+          <span>Chars: <strong class="ok-text" id="res-correct">0</strong> hit / <strong class="err-text" id="res-incorrect">0</strong> miss</span>
+          <span>Mode: <strong class="accent-text" id="res-mode">words</strong></span>
+          <span>Time: <strong id="res-time">30s</strong></span>
+        </div>
+
+        <div class="results-actions">
+          <button class="btn-sec" id="retry-same-btn">Retry Same</button>
+          <button class="btn-primary" id="new-test-btn">New Run ⚡</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <span><kbd>tab</kbd> + <kbd>enter</kbd> restart</span>
+      <span><kbd>esc</kbd> reset run</span>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
+
